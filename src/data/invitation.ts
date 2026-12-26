@@ -23,6 +23,8 @@ export const CLOSING_PRESETS = [
   "Sự hiện diện của quý thầy cô là niềm vinh dự lớn của em.",
   "Sự hiện diện của cô là niềm vinh dự lớn của em.",
   "Sự hiện diện của thầy là niềm vinh dự lớn của em.",
+  "Sự hiện diện của chị là niềm vinh dự lớn của em.",
+  "Sự hiện diện của anh là niềm vinh dự lớn của em.",
   "Sự hiện diện của anh/chị là niềm vinh dự lớn của em.",
   "Sự hiện diện của bạn là niềm vui lớn của Thảo.",
 ];
@@ -141,9 +143,86 @@ export function isCreatorMode(): boolean {
   );
 }
 
+function encodeBase64Url(input: string): string {
+  const bytes = new TextEncoder().encode(input);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function decodeBase64Url(token: string): string | null {
+  try {
+    const padded = token
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(Math.ceil(token.length / 4) * 4, "=");
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function encodePresetOrCustom(value: string, presets: string[]): string {
+  const idx = presets.indexOf(value);
+  return idx >= 0 ? String(idx) : `~${value}`;
+}
+
+function decodePresetOrCustom(
+  code: string | undefined,
+  presets: string[],
+  fallback: string
+): string {
+  if (!code) return fallback;
+  if (code.startsWith("~")) {
+    return code.slice(1).trim() || fallback;
+  }
+  const idx = Number.parseInt(code, 10);
+  if (!Number.isNaN(idx) && idx >= 0 && idx < presets.length) {
+    return presets[idx];
+  }
+  return fallback;
+}
+
 export function getPersonalizationFromUrl(): GuestPersonalization {
   if (typeof window === "undefined") return DEFAULT_PERSONALIZATION;
   const params = new URLSearchParams(window.location.search);
+
+  // 1. Compact URL-safe token (?k=...)
+  const compactToken = params.get("k");
+  if (compactToken) {
+    const decoded = decodeBase64Url(compactToken);
+    if (decoded !== null) {
+      if (!decoded.includes("|")) {
+        return {
+          ...DEFAULT_PERSONALIZATION,
+          guestName: decoded.trim(),
+        };
+      }
+      const [mCode, rawName, cCode] = decoded.split("|");
+      return {
+        salutation: decodePresetOrCustom(
+          mCode,
+          SALUTATION_PRESETS,
+          DEFAULT_PERSONALIZATION.salutation
+        ),
+        guestName: (rawName || "").trim(),
+        closingNote: decodePresetOrCustom(
+          cCode,
+          CLOSING_PRESETS,
+          DEFAULT_PERSONALIZATION.closingNote
+        ),
+      };
+    }
+  }
+
+  // 2. Legacy readable query params (?m=&t=&c=) kept for backwards compatibility
   const rawSalutation = (params.get("m") || params.get("loi-moi") || "").trim();
   const rawGuestName = (params.get("t") || params.get("khach") || "").trim();
   const rawClosing = (params.get("c") || params.get("loi-ket") || "").trim();
@@ -161,20 +240,26 @@ export function buildPersonalizedUrl(p: GuestPersonalization): string {
       ? `${window.location.origin}${window.location.pathname}`
       : "https://hoavuong02.github.io/thiep-moi-luan-van-thac-si/";
 
-  const url = new URL(base);
-  const salutation = p.salutation.trim();
-  const guestName = p.guestName.trim();
-  const closingNote = p.closingNote.trim();
+  const salutation = p.salutation.trim() || DEFAULT_PERSONALIZATION.salutation;
+  const guestName = p.guestName.trim().replace(/\|/g, " ");
+  const closingNote = p.closingNote.trim() || DEFAULT_PERSONALIZATION.closingNote;
 
-  if (salutation && salutation !== DEFAULT_PERSONALIZATION.salutation) {
-    url.searchParams.set("m", salutation);
-  }
-  if (guestName) {
-    url.searchParams.set("t", guestName);
-  }
-  if (closingNote && closingNote !== DEFAULT_PERSONALIZATION.closingNote) {
-    url.searchParams.set("c", closingNote);
+  const mCode = encodePresetOrCustom(salutation, SALUTATION_PRESETS);
+  const cCode = encodePresetOrCustom(closingNote, CLOSING_PRESETS);
+
+  if (mCode === "0" && cCode === "0" && !guestName) {
+    return base;
   }
 
-  return url.toString();
+  let payload: string;
+  if (mCode === "0" && cCode === "0") {
+    payload = guestName;
+  } else if (cCode === "0") {
+    payload = `${mCode}|${guestName}`;
+  } else {
+    payload = `${mCode}|${guestName}|${cCode}`;
+  }
+
+  const token = encodeBase64Url(payload);
+  return `${base}?k=${token}`;
 }
