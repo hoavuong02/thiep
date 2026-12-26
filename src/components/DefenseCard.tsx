@@ -118,150 +118,155 @@ export function DefenseCard({
         />
       </div>
 
-      {/* Main Title + Candidate Script Name + Schedule + Venue */}
-      <div className="w-full flex flex-col items-center mt-3.5 sm:mt-4 mb-auto">
-        <motion.p
-          initial={skipMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.36, ease: EASE_OUT_EXPO }}
-          className={`text-[10.5px] sm:text-[11px] tracking-[0.24em] uppercase ${theme.sansFontClass}`}
-          style={{ color: theme.textMuted }}
-        >
-          {DEFENSE_DETAILS.inviteSubHeader}
-        </motion.p>
-
-        <motion.h1
-          initial={skipMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.46, ease: EASE_OUT_EXPO }}
-          className={`mt-1.5 text-[22px] sm:text-[25px] font-semibold tracking-[0.06em] leading-[1.28] ${theme.displayFontClass}`}
-          style={{ color: theme.textPrimary }}
-        >
-          <span className="block">{DEFENSE_DETAILS.titleLine1}</span>
-          <span className="block">{DEFENSE_DETAILS.titleLine2}</span>
-        </motion.h1>
-
-        {/* Candidate Name with left-to-right calligraphy write-on reveal */}
-        <div className="mt-4 sm:mt-5 w-full flex flex-col items-center">
-          <motion.span
-            initial={skipMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.62 }}
-            className={`text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase ${theme.sansFontClass}`}
+      {/* Main Content: Title anchored near top divider; Name + Schedule + Venue balanced below */}
+      <div className="flex-1 w-full flex flex-col items-center justify-between pt-3.5 pb-4 sm:pt-4 sm:pb-5">
+        <div className="w-full flex flex-col items-center">
+          <motion.p
+            initial={skipMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.36, ease: EASE_OUT_EXPO }}
+            className={`text-[10.5px] sm:text-[11px] tracking-[0.24em] uppercase ${theme.sansFontClass}`}
             style={{ color: theme.textMuted }}
           >
-            {DEFENSE_DETAILS.candidateLabel}
-          </motion.span>
+            {DEFENSE_DETAILS.inviteSubHeader}
+          </motion.p>
 
+          <motion.h1
+            initial={skipMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.46, ease: EASE_OUT_EXPO }}
+            className={`mt-1.5 text-[22px] sm:text-[25px] font-semibold tracking-[0.06em] leading-[1.28] ${theme.displayFontClass}`}
+            style={{ color: theme.textPrimary }}
+          >
+            <span className="block">{DEFENSE_DETAILS.titleLine1}</span>
+            <span className="block">{DEFENSE_DETAILS.titleLine2}</span>
+          </motion.h1>
+        </div>
+
+        {/* Lower Group: Candidate Name + Date + Venue kept in original cohesive spacing */}
+        <div className="w-full flex flex-col items-center">
+          {/* Candidate Name with left-to-right calligraphy write-on reveal */}
+          <div className="w-full flex flex-col items-center">
+            <motion.span
+              initial={skipMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.62 }}
+              className={`text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase ${theme.sansFontClass}`}
+              style={{ color: theme.textMuted }}
+            >
+              {DEFENSE_DETAILS.candidateLabel}
+            </motion.span>
+
+            <motion.div
+              initial={
+                skipMotion
+                  ? false
+                  : { clipPath: "inset(0 100% 0 0)", opacity: 0.25 }
+              }
+              animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+              transition={{
+                duration: 1.35,
+                delay: 0.7,
+                ease: [0.22, 0.75, 0.3, 1],
+              }}
+              className="w-full px-1 py-0.5 flex justify-center"
+            >
+              <p
+                className={`${theme.scriptFontClass} ${theme.scriptSizeClass} leading-[1.35] pb-1 font-normal whitespace-nowrap`}
+                style={{ color: theme.accentColor }}
+              >
+                {DEFENSE_DETAILS.candidateName}
+              </p>
+            </motion.div>
+          </div>
+
+          {/* Date & Time Centerpiece */}
           <motion.div
-            initial={
-              skipMotion
-                ? false
-                : { clipPath: "inset(0 100% 0 0)", opacity: 0.25 }
-            }
-            animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-            transition={{
-              duration: 1.35,
-              delay: 0.7,
-              ease: [0.22, 0.75, 0.3, 1],
-            }}
-            className="w-full px-1 py-0.5 flex justify-center"
+            initial={skipMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 1.1, ease: EASE_OUT_EXPO }}
+            className="mt-2.5 sm:mt-3.5 w-full max-w-[300px] flex flex-col items-center"
           >
             <p
-              className={`${theme.scriptFontClass} ${theme.scriptSizeClass} leading-[1.35] pb-1 font-normal whitespace-nowrap`}
-              style={{ color: theme.accentColor }}
+              className={`text-[10px] sm:text-[10.5px] tracking-[0.18em] uppercase ${theme.sansFontClass}`}
+              style={{ color: theme.textMuted }}
             >
-              {DEFENSE_DETAILS.candidateName}
+              {DEFENSE_DETAILS.scheduleIntro}
+            </p>
+            <p
+              className={`mt-1 text-xs sm:text-[13px] font-medium tracking-[0.16em] uppercase ${theme.sansFontClass}`}
+              style={{ color: theme.textPrimary }}
+            >
+              {DEFENSE_DETAILS.timeAndDay}
+            </p>
+
+            <div className="mt-3 w-full grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div
+                className="py-1.5 text-center"
+                style={{
+                  borderTop: `1px solid ${theme.ruleColor}`,
+                  borderBottom: `1px solid ${theme.ruleColor}`,
+                }}
+              >
+                <span
+                  className={`text-[11px] sm:text-xs tracking-[0.16em] uppercase font-medium ${theme.sansFontClass}`}
+                  style={{ color: theme.textSecondary }}
+                >
+                  {DEFENSE_DETAILS.monthLabel}
+                </span>
+              </div>
+
+              <span
+                className={`${theme.displayFontClass} text-[46px] sm:text-[52px] leading-none font-normal tracking-tight px-1`}
+                style={{ color: theme.textPrimary }}
+              >
+                {DEFENSE_DETAILS.dayNumber}
+              </span>
+
+              <div
+                className="py-1.5 text-center"
+                style={{
+                  borderTop: `1px solid ${theme.ruleColor}`,
+                  borderBottom: `1px solid ${theme.ruleColor}`,
+                }}
+              >
+                <span
+                  className={`text-[11px] sm:text-xs tracking-[0.16em] uppercase font-medium ${theme.sansFontClass}`}
+                  style={{ color: theme.textSecondary }}
+                >
+                  {DEFENSE_DETAILS.yearLabel}
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Venue Block */}
+          <motion.div
+            initial={skipMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 1.32, ease: EASE_OUT_EXPO }}
+            className="mt-4 sm:mt-5 w-full max-w-[310px] flex flex-col items-center"
+          >
+            <p
+              className={`text-xs italic ${theme.displayFontClass}`}
+              style={{ color: theme.textMuted }}
+            >
+              {DEFENSE_DETAILS.venueIntro}
+            </p>
+            <p
+              className={`mt-1 text-base sm:text-[18px] font-semibold tracking-[0.08em] uppercase ${theme.displayFontClass}`}
+              style={{ color: theme.textPrimary }}
+            >
+              {DEFENSE_DETAILS.roomAndBuilding}
+            </p>
+            <p
+              className={`mt-1 text-xs sm:text-[13px] leading-relaxed font-normal ${theme.sansFontClass}`}
+              style={{ color: theme.textSecondary }}
+            >
+              {DEFENSE_DETAILS.university}
             </p>
           </motion.div>
         </div>
-
-        {/* Date & Time Centerpiece */}
-        <motion.div
-          initial={skipMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 1.1, ease: EASE_OUT_EXPO }}
-          className="mt-4 sm:mt-5 w-full max-w-[300px] flex flex-col items-center"
-        >
-          <p
-            className={`text-[10px] sm:text-[10.5px] tracking-[0.18em] uppercase ${theme.sansFontClass}`}
-            style={{ color: theme.textMuted }}
-          >
-            {DEFENSE_DETAILS.scheduleIntro}
-          </p>
-          <p
-            className={`mt-1 text-xs sm:text-[13px] font-medium tracking-[0.16em] uppercase ${theme.sansFontClass}`}
-            style={{ color: theme.textPrimary }}
-          >
-            {DEFENSE_DETAILS.timeAndDay}
-          </p>
-
-          <div className="mt-3 w-full grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-            <div
-              className="py-1.5 text-center"
-              style={{
-                borderTop: `1px solid ${theme.ruleColor}`,
-                borderBottom: `1px solid ${theme.ruleColor}`,
-              }}
-            >
-              <span
-                className={`text-[11px] sm:text-xs tracking-[0.16em] uppercase font-medium ${theme.sansFontClass}`}
-                style={{ color: theme.textSecondary }}
-              >
-                {DEFENSE_DETAILS.monthLabel}
-              </span>
-            </div>
-
-            <span
-              className={`${theme.displayFontClass} text-[46px] sm:text-[52px] leading-none font-normal tracking-tight px-1`}
-              style={{ color: theme.textPrimary }}
-            >
-              {DEFENSE_DETAILS.dayNumber}
-            </span>
-
-            <div
-              className="py-1.5 text-center"
-              style={{
-                borderTop: `1px solid ${theme.ruleColor}`,
-                borderBottom: `1px solid ${theme.ruleColor}`,
-              }}
-            >
-              <span
-                className={`text-[11px] sm:text-xs tracking-[0.16em] uppercase font-medium ${theme.sansFontClass}`}
-                style={{ color: theme.textSecondary }}
-              >
-                {DEFENSE_DETAILS.yearLabel}
-              </span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Venue Block */}
-        <motion.div
-          initial={skipMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 1.32, ease: EASE_OUT_EXPO }}
-          className="mt-5 sm:mt-6 w-full max-w-[310px] flex flex-col items-center"
-        >
-          <p
-            className={`text-xs italic ${theme.displayFontClass}`}
-            style={{ color: theme.textMuted }}
-          >
-            {DEFENSE_DETAILS.venueIntro}
-          </p>
-          <p
-            className={`mt-1 text-base sm:text-[18px] font-semibold tracking-[0.08em] uppercase ${theme.displayFontClass}`}
-            style={{ color: theme.textPrimary }}
-          >
-            {DEFENSE_DETAILS.roomAndBuilding}
-          </p>
-          <p
-            className={`mt-1 text-xs sm:text-[13px] leading-relaxed font-normal ${theme.sansFontClass}`}
-            style={{ color: theme.textSecondary }}
-          >
-            {DEFENSE_DETAILS.university}
-          </p>
-        </motion.div>
       </div>
 
       {/* Footer note & utility actions */}
