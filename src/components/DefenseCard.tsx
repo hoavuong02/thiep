@@ -64,7 +64,7 @@ export function DefenseCard({
       />
 
       {/* Top section: Academic Cap Emblem + Personalized Salutation & Guest Name */}
-      <div className="w-full flex flex-col items-center pt-2 sm:pt-3">
+      <div className="w-full flex flex-col items-center pt-1 sm:pt-1.5">
         <motion.div
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -119,7 +119,7 @@ export function DefenseCard({
       </div>
 
       {/* Main Title + Candidate Script Name + Schedule + Venue */}
-      <div className="w-full flex flex-col items-center my-auto py-2">
+      <div className="w-full flex flex-col items-center mt-3.5 sm:mt-4 mb-auto">
         <motion.p
           initial={skipMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -181,7 +181,7 @@ export function DefenseCard({
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 1.1, ease: EASE_OUT_EXPO }}
-          className="mt-2.5 sm:mt-3.5 w-full max-w-[300px] flex flex-col items-center"
+          className="mt-4 sm:mt-5 w-full max-w-[300px] flex flex-col items-center"
         >
           <p
             className={`text-[10px] sm:text-[10.5px] tracking-[0.18em] uppercase ${theme.sansFontClass}`}
@@ -241,7 +241,7 @@ export function DefenseCard({
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 1.32, ease: EASE_OUT_EXPO }}
-          className="mt-4 sm:mt-5 w-full max-w-[310px] flex flex-col items-center"
+          className="mt-5 sm:mt-6 w-full max-w-[310px] flex flex-col items-center"
         >
           <p
             className={`text-xs italic ${theme.displayFontClass}`}
