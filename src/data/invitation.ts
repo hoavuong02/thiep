@@ -238,7 +238,7 @@ export function buildPersonalizedUrl(p: GuestPersonalization): string {
   const base =
     typeof window !== "undefined"
       ? `${window.location.origin}${window.location.pathname}`
-      : "https://hoavuong02.github.io/thiep-moi-luan-van-thac-si/";
+      : "https://hoavuong02.github.io/thiep/";
 
   const salutation = p.salutation.trim() || DEFAULT_PERSONALIZATION.salutation;
   const guestName = p.guestName.trim().replace(/\|/g, " ");

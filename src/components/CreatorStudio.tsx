@@ -5,6 +5,7 @@ import {
   Copy,
   LinkSimple,
   Plus,
+  Sparkle,
   Trash,
 } from "@phosphor-icons/react";
 import {
@@ -23,10 +24,12 @@ interface SavedInvite {
   guestName: string;
   closingNote: string;
   url: string;
+  shortUrl?: string;
   createdAt: number;
 }
 
-const STORAGE_KEY = "thao_thesis_saved_invites_v1";
+const STORAGE_KEY = "thao_thesis_saved_invites_v2";
+const SHORT_CACHE_KEY = "thao_thesis_short_urls_v1";
 
 function loadSavedInvites(): SavedInvite[] {
   try {
@@ -39,6 +42,38 @@ function loadSavedInvites(): SavedInvite[] {
   }
 }
 
+function loadShortCache(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(SHORT_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function shortenWithIsGd(longUrl: string): Promise<string | null> {
+  // Only shorten public https URLs (is.gd rejects localhost/127.0.0.1)
+  if (!longUrl.startsWith("https://")) return null;
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 4500);
+  try {
+    const endpoint = `https://is.gd/create.php?format=json&url=${encodeURIComponent(
+      longUrl
+    )}`;
+    const res = await fetch(endpoint, { signal: controller.signal });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { shorturl?: string };
+    return data.shorturl || null;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
 export function CreatorStudio() {
   const [salutation, setSalutation] = useState(
     DEFAULT_PERSONALIZATION.salutation
@@ -48,9 +83,13 @@ export function CreatorStudio() {
     DEFAULT_PERSONALIZATION.closingNote
   );
   const [copiedMain, setCopiedMain] = useState(false);
+  const [shortening, setShortening] = useState(false);
   const [copiedItemId, setCopiedItemId] = useState<string | null>(null);
   const [savedInvites, setSavedInvites] = useState<SavedInvite[]>(() =>
     loadSavedInvites()
+  );
+  const [shortCache, setShortCache] = useState<Record<string, string>>(() =>
+    loadShortCache()
   );
 
   useEffect(() => {
@@ -61,6 +100,14 @@ export function CreatorStudio() {
     }
   }, [savedInvites]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SHORT_CACHE_KEY, JSON.stringify(shortCache));
+    } catch {
+      // Ignore storage quota errors in private browsing
+    }
+  }, [shortCache]);
+
   const personalization: GuestPersonalization = useMemo(
     () => ({
       salutation: salutation.trim() || DEFAULT_PERSONALIZATION.salutation,
@@ -70,10 +117,13 @@ export function CreatorStudio() {
     [salutation, guestName, closingNote]
   );
 
-  const shareUrl = useMemo(
+  const directUrl = useMemo(
     () => buildPersonalizedUrl(personalization),
     [personalization]
   );
+
+  const cachedShortUrl = shortCache[directUrl];
+  const displayUrl = cachedShortUrl || directUrl;
 
   const copyText = async (text: string) => {
     try {
@@ -88,27 +138,46 @@ export function CreatorStudio() {
     }
   };
 
-  const handleCopyAndSave = async () => {
-    await copyText(shareUrl);
-    setCopiedMain(true);
-    window.setTimeout(() => setCopiedMain(false), 2400);
-
+  const saveEntry = (urlToSave: string, resolvedShort?: string) => {
     setSavedInvites((prev) => {
-      const filtered = prev.filter((item) => item.url !== shareUrl);
+      const filtered = prev.filter((item) => item.url !== urlToSave);
       const entry: SavedInvite = {
         id: `${Date.now()}`,
         salutation: personalization.salutation,
         guestName: personalization.guestName,
         closingNote: personalization.closingNote,
-        url: shareUrl,
+        url: urlToSave,
+        shortUrl: resolvedShort,
         createdAt: Date.now(),
       };
       return [entry, ...filtered].slice(0, 30);
     });
   };
 
+  const handleCreateShortAndCopy = async () => {
+    setShortening(true);
+    let finalUrl = cachedShortUrl || directUrl;
+    let resolvedShort = cachedShortUrl;
+
+    // Only call is.gd when there is a personalized query param (?k=...) and not cached yet
+    if (!resolvedShort && directUrl.includes("?k=")) {
+      const generated = await shortenWithIsGd(directUrl);
+      if (generated) {
+        resolvedShort = generated;
+        finalUrl = generated;
+        setShortCache((prev) => ({ ...prev, [directUrl]: generated }));
+      }
+    }
+
+    setShortening(false);
+    await copyText(finalUrl);
+    setCopiedMain(true);
+    window.setTimeout(() => setCopiedMain(false), 2600);
+    saveEntry(directUrl, resolvedShort);
+  };
+
   const handleCopySaved = async (item: SavedInvite) => {
-    await copyText(item.url);
+    await copyText(item.shortUrl || item.url);
     setCopiedItemId(item.id);
     window.setTimeout(() => setCopiedItemId(null), 2000);
   };
@@ -132,13 +201,13 @@ export function CreatorStudio() {
           <h1 className="font-eb-garamond text-2xl sm:text-3xl font-medium tracking-wide text-[#F4F7F4]">
             Tạo Thiệp Mời Theo Tên Khách
           </h1>
-          <p className="mt-1.5 text-sm text-[#B7C9C0] max-w-[60ch]">
-            Nhập lời xưng hô và tên từng khách mời, xem trước trực tiếp rồi sao chép đường link riêng để gửi. Khách mở link sẽ chỉ thấy tấm thiệp sạch đẹp, không hiển thị phần chỉnh sửa này.
+          <p className="mt-1.5 text-sm text-[#B7C9C0] max-w-[62ch]">
+            Nhập lời xưng hô và tên từng khách mời, xem trước trực tiếp rồi bấm tạo link siêu gọn để gửi qua Zalo hoặc Messenger. Khách mở link sẽ chỉ thấy tấm thiệp sạch đẹp.
           </p>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_395px] gap-6 lg:gap-8 items-start">
-          {/* Left Column: Form + Generated Link + History */}
+          {/* Left Column: Form + Generated Short Link + History */}
           <div className="flex flex-col gap-5">
             <section
               className="rounded-2xl p-5 sm:p-6"
@@ -216,7 +285,7 @@ export function CreatorStudio() {
                     <button
                       type="button"
                       onClick={handleResetForNextGuest}
-                      className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium text-[#D5E4DC] cursor-pointer hover:bg-white/10 transition-colors"
+                      className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium text-[#D5E4DC] cursor-pointer hover:bg-white/10 transition-colors whitespace-nowrap"
                       style={{
                         border: "1px solid rgba(214, 230, 222, 0.22)",
                       }}
@@ -280,9 +349,15 @@ export function CreatorStudio() {
                 className="mt-6 pt-5 flex flex-col gap-3"
                 style={{ borderTop: "1px solid rgba(214, 230, 222, 0.14)" }}
               >
-                <div className="flex items-center gap-2 text-xs text-[#B7C9C0]">
-                  <LinkSimple size={15} weight="regular" aria-hidden="true" />
-                  <span>Đường link gửi riêng cho khách này:</span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#B7C9C0]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <LinkSimple size={15} weight="regular" aria-hidden="true" />
+                    <span>
+                      {cachedShortUrl
+                        ? "Link siêu gọn đã sẵn sàng gửi khách:"
+                        : "Đường link gửi khách (bấm nút dưới để tự rút gọn):"}
+                    </span>
+                  </span>
                 </div>
 
                 <div
@@ -292,14 +367,15 @@ export function CreatorStudio() {
                     border: "1px solid rgba(214, 230, 222, 0.16)",
                   }}
                 >
-                  {shareUrl}
+                  {displayUrl}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={handleCopyAndSave}
-                    className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-transform active:scale-[0.98] cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    disabled={shortening}
+                    onClick={handleCreateShortAndCopy}
+                    className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-transform active:scale-[0.98] disabled:opacity-70 cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     style={{
                       backgroundColor: "#F4F7F4",
                       color: "#142B22",
@@ -307,16 +383,22 @@ export function CreatorStudio() {
                   >
                     {copiedMain ? (
                       <Check size={16} weight="bold" aria-hidden="true" />
+                    ) : shortening ? (
+                      <Sparkle size={16} weight="regular" aria-hidden="true" />
                     ) : (
                       <Copy size={16} weight="regular" aria-hidden="true" />
                     )}
                     <span>
-                      {copiedMain ? "Đã sao chép link" : "Sao chép link gửi khách"}
+                      {shortening
+                        ? "Đang rút gọn link..."
+                        : copiedMain
+                        ? "Đã sao chép link gọn"
+                        : "Tạo & sao chép link gọn"}
                     </span>
                   </button>
 
                   <a
-                    href={shareUrl}
+                    href={directUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors hover:bg-white/10 active:scale-[0.98] whitespace-nowrap"
@@ -364,7 +446,7 @@ export function CreatorStudio() {
                           {item.guestName ? ` ${item.guestName}` : ""}
                         </p>
                         <p className="text-[11px] text-[#9BB2A7] truncate mt-0.5">
-                          {item.closingNote}
+                          {item.shortUrl || item.url}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -408,7 +490,7 @@ export function CreatorStudio() {
               Xem trước nội dung thiệp
             </p>
             <div
-              className="relative w-full max-w-[395px] h-[700px] rounded-2xl overflow-hidden"
+              className="relative w-full max-w-[395px] h-[720px] rounded-2xl overflow-hidden"
               style={{
                 backgroundColor: ACTIVE_THEME.cardBaseColor,
                 boxShadow: ACTIVE_THEME.cardFrameShadow,

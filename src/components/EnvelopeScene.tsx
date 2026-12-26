@@ -174,7 +174,7 @@ export function EnvelopeScene({
 
       {/* Main 9:16 Luxury Invitation Stage */}
       <div
-        className="relative w-full max-w-[420px] h-[min(92dvh,750px)] min-h-[620px] rounded-2xl overflow-hidden transition-shadow duration-500"
+        className="relative w-full max-w-[420px] h-[min(92dvh,760px)] min-h-[650px] rounded-2xl overflow-hidden transition-shadow duration-500"
         style={{
           backgroundColor: theme.cardBaseColor,
           boxShadow: theme.cardFrameShadow,
