@@ -7,25 +7,35 @@ import {
   EnvelopeSimple,
   GraduationCap,
 } from "@phosphor-icons/react";
-import { DEFENSE_DETAILS, type ThemeConfig } from "../data/invitation";
+import {
+  DEFENSE_DETAILS,
+  type GuestPersonalization,
+  type ThemeConfig,
+} from "../data/invitation";
 import { downloadDefenseCalendarEvent } from "../utils/calendar";
 
 interface DefenseCardProps {
   theme: ThemeConfig;
+  personalization: GuestPersonalization;
   instant?: boolean;
-  onReplay: () => void;
+  previewMode?: boolean;
+  onReplay?: () => void;
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.19, 1, 0.22, 1];
 
 export function DefenseCard({
   theme,
+  personalization,
   instant = false,
+  previewMode = false,
   onReplay,
 }: DefenseCardProps) {
   const prefersReducedMotion = useReducedMotion();
   const skipMotion = Boolean(prefersReducedMotion || instant);
   const [copied, setCopied] = useState(false);
+
+  const hasGuestName = Boolean(personalization.guestName.trim());
 
   const handleCopy = async () => {
     try {
@@ -46,14 +56,14 @@ export function DefenseCard({
 
   return (
     <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 py-6 sm:px-8 sm:py-7 text-center select-text">
-      {/* Subtle bottom scrim to keep closing note & action pills razor-legible over corner embossing */}
+      {/* Subtle bottom scrim to keep closing note & action pills legible over embossed corners */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-36 -z-10"
         style={{ background: theme.bottomScrim }}
       />
 
-      {/* Top section: Academic Cap Emblem & Invitation Header */}
+      {/* Top section: Academic Cap Emblem + Personalized Salutation & Guest Name */}
       <div className="w-full flex flex-col items-center pt-2 sm:pt-3">
         <motion.div
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
@@ -81,28 +91,40 @@ export function DefenseCard({
           initial={skipMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.16, ease: EASE_OUT_EXPO }}
-          className={`mt-3 text-sm sm:text-[15px] tracking-[0.26em] uppercase font-medium ${theme.displayFontClass}`}
+          className={`mt-3 text-sm sm:text-[15px] tracking-[0.22em] uppercase font-medium ${theme.displayFontClass}`}
           style={{ color: theme.textPrimary }}
         >
-          {DEFENSE_DETAILS.inviteHeader}
+          {personalization.salutation}
         </motion.p>
+
+        {hasGuestName && (
+          <motion.p
+            initial={skipMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.22, ease: EASE_OUT_EXPO }}
+            className={`mt-1 text-[19px] sm:text-[21px] font-medium italic leading-snug max-w-[290px] ${theme.displayFontClass}`}
+            style={{ color: theme.accentColor }}
+          >
+            {personalization.guestName}
+          </motion.p>
+        )}
 
         <motion.div
           initial={skipMotion ? false : { scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
           transition={{ duration: 0.85, delay: 0.28, ease: EASE_OUT_EXPO }}
-          className="mt-3 h-[1px] w-4/5 max-w-[270px] origin-center"
+          className="mt-3 h-[1px] w-4/5 max-w-[260px] origin-center"
           style={{ backgroundColor: theme.ruleColor }}
         />
       </div>
 
-      {/* Main Title + Major + Candidate Script Name */}
-      <div className="w-full flex flex-col items-center my-auto py-3">
+      {/* Main Title + Candidate Script Name + Schedule + Venue */}
+      <div className="w-full flex flex-col items-center my-auto py-2">
         <motion.p
           initial={skipMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.36, ease: EASE_OUT_EXPO }}
-          className={`text-[10.5px] sm:text-[11px] tracking-[0.22em] uppercase ${theme.sansFontClass}`}
+          className={`text-[10.5px] sm:text-[11px] tracking-[0.24em] uppercase ${theme.sansFontClass}`}
           style={{ color: theme.textMuted }}
         >
           {DEFENSE_DETAILS.inviteSubHeader}
@@ -112,30 +134,20 @@ export function DefenseCard({
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.46, ease: EASE_OUT_EXPO }}
-          className={`mt-1.5 text-[21px] sm:text-[24px] font-semibold tracking-[0.06em] leading-[1.25] ${theme.displayFontClass}`}
+          className={`mt-1.5 text-[22px] sm:text-[25px] font-semibold tracking-[0.06em] leading-[1.28] ${theme.displayFontClass}`}
           style={{ color: theme.textPrimary }}
         >
           <span className="block">{DEFENSE_DETAILS.titleLine1}</span>
           <span className="block">{DEFENSE_DETAILS.titleLine2}</span>
         </motion.h1>
 
-        <motion.p
-          initial={skipMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.56, ease: EASE_OUT_EXPO }}
-          className={`mt-1.5 text-xs sm:text-[13px] tracking-[0.14em] uppercase ${theme.sansFontClass}`}
-          style={{ color: theme.textSecondary }}
-        >
-          {DEFENSE_DETAILS.majorLabel}: {DEFENSE_DETAILS.major}
-        </motion.p>
-
         {/* Candidate Name with left-to-right calligraphy write-on reveal */}
-        <div className="mt-3 sm:mt-4 w-full flex flex-col items-center">
+        <div className="mt-4 sm:mt-5 w-full flex flex-col items-center">
           <motion.span
             initial={skipMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.66 }}
-            className={`text-[10px] sm:text-[10.5px] tracking-[0.2em] uppercase ${theme.sansFontClass}`}
+            transition={{ duration: 0.5, delay: 0.62 }}
+            className={`text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase ${theme.sansFontClass}`}
             style={{ color: theme.textMuted }}
           >
             {DEFENSE_DETAILS.candidateLabel}
@@ -150,7 +162,7 @@ export function DefenseCard({
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{
               duration: 1.35,
-              delay: 0.74,
+              delay: 0.7,
               ease: [0.22, 0.75, 0.3, 1],
             }}
             className="w-full px-1 py-0.5 flex justify-center"
@@ -164,12 +176,12 @@ export function DefenseCard({
           </motion.div>
         </div>
 
-        {/* Date & Time Centerpiece (inspired by reference graduation card) */}
+        {/* Date & Time Centerpiece */}
         <motion.div
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 1.15, ease: EASE_OUT_EXPO }}
-          className="mt-2 sm:mt-3 w-full max-w-[300px] flex flex-col items-center"
+          transition={{ duration: 0.75, delay: 1.1, ease: EASE_OUT_EXPO }}
+          className="mt-2.5 sm:mt-3.5 w-full max-w-[300px] flex flex-col items-center"
         >
           <p
             className={`text-[10px] sm:text-[10.5px] tracking-[0.18em] uppercase ${theme.sansFontClass}`}
@@ -201,7 +213,7 @@ export function DefenseCard({
             </div>
 
             <span
-              className={`${theme.displayFontClass} text-[44px] sm:text-[52px] leading-none font-normal tracking-tight px-1`}
+              className={`${theme.displayFontClass} text-[46px] sm:text-[52px] leading-none font-normal tracking-tight px-1`}
               style={{ color: theme.textPrimary }}
             >
               {DEFENSE_DETAILS.dayNumber}
@@ -228,7 +240,7 @@ export function DefenseCard({
         <motion.div
           initial={skipMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 1.38, ease: EASE_OUT_EXPO }}
+          transition={{ duration: 0.75, delay: 1.32, ease: EASE_OUT_EXPO }}
           className="mt-4 sm:mt-5 w-full max-w-[310px] flex flex-col items-center"
         >
           <p
@@ -256,63 +268,67 @@ export function DefenseCard({
       <motion.div
         initial={skipMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.75, delay: 1.62, ease: EASE_OUT_EXPO }}
+        transition={{ duration: 0.75, delay: 1.55, ease: EASE_OUT_EXPO }}
         className="w-full flex flex-col items-center pb-1"
       >
         <p
-          className={`max-w-[270px] text-[11.5px] sm:text-xs italic leading-relaxed ${theme.displayFontClass}`}
+          className={`max-w-[310px] text-balance text-[12px] sm:text-[13px] italic leading-relaxed ${theme.displayFontClass}`}
           style={{ color: theme.textMuted }}
         >
-          {DEFENSE_DETAILS.closingNote}
+          {personalization.closingNote}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={downloadDefenseCalendarEvent}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-sm transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.97] whitespace-nowrap ${theme.sansFontClass}`}
-            style={{
-              backgroundColor: theme.buttonBg,
-              color: theme.buttonText,
-              border: `1px solid ${theme.buttonBorder}`,
-            }}
-          >
-            <CalendarPlus size={14} weight="regular" aria-hidden="true" />
-            <span>Thêm lịch</span>
-          </button>
+        {!previewMode && (
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={downloadDefenseCalendarEvent}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-sm transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.97] whitespace-nowrap ${theme.sansFontClass}`}
+              style={{
+                backgroundColor: theme.buttonBg,
+                color: theme.buttonText,
+                border: `1px solid ${theme.buttonBorder}`,
+              }}
+            >
+              <CalendarPlus size={14} weight="regular" aria-hidden="true" />
+              <span>Thêm lịch</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={handleCopy}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-sm transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.97] whitespace-nowrap ${theme.sansFontClass}`}
-            style={{
-              backgroundColor: theme.buttonBg,
-              color: theme.buttonText,
-              border: `1px solid ${theme.buttonBorder}`,
-            }}
-          >
-            {copied ? (
-              <Check size={14} weight="regular" aria-hidden="true" />
-            ) : (
-              <Copy size={14} weight="regular" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-sm transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.97] whitespace-nowrap ${theme.sansFontClass}`}
+              style={{
+                backgroundColor: theme.buttonBg,
+                color: theme.buttonText,
+                border: `1px solid ${theme.buttonBorder}`,
+              }}
+            >
+              {copied ? (
+                <Check size={14} weight="regular" aria-hidden="true" />
+              ) : (
+                <Copy size={14} weight="regular" aria-hidden="true" />
+              )}
+              <span>{copied ? "Đã sao chép" : "Sao chép"}</span>
+            </button>
+
+            {onReplay && (
+              <button
+                type="button"
+                onClick={onReplay}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-sm transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.97] whitespace-nowrap ${theme.sansFontClass}`}
+                style={{
+                  backgroundColor: theme.buttonBg,
+                  color: theme.buttonText,
+                  border: `1px solid ${theme.buttonBorder}`,
+                }}
+              >
+                <EnvelopeSimple size={14} weight="regular" aria-hidden="true" />
+                <span>Mở lại</span>
+              </button>
             )}
-            <span>{copied ? "Đã sao chép" : "Sao chép"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onReplay}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium tracking-wide backdrop-blur-sm transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-current active:scale-[0.97] whitespace-nowrap ${theme.sansFontClass}`}
-            style={{
-              backgroundColor: theme.buttonBg,
-              color: theme.buttonText,
-              border: `1px solid ${theme.buttonBorder}`,
-            }}
-          >
-            <EnvelopeSimple size={14} weight="regular" aria-hidden="true" />
-            <span>Mở lại</span>
-          </button>
-        </div>
+          </div>
+        )}
       </motion.div>
     </div>
   );

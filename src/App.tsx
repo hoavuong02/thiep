@@ -1,35 +1,29 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import {
-  THEMES,
-  getInitialThemeId,
-  type ThemeId,
+  ACTIVE_THEME,
+  getPersonalizationFromUrl,
+  isCreatorMode,
 } from "./data/invitation";
-import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { EnvelopeScene } from "./components/EnvelopeScene";
+import { CreatorStudio } from "./components/CreatorStudio";
 
 export default function App() {
-  const [themeId, setThemeId] = useState<ThemeId>(() => getInitialThemeId());
+  const creatorMode = useMemo(() => isCreatorMode(), []);
+  const personalization = useMemo(() => getPersonalizationFromUrl(), []);
 
-  const activeTheme = THEMES.find((t) => t.id === themeId) ?? THEMES[0];
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("ban", activeTheme.queryValue);
-    window.history.replaceState({}, "", url.toString());
-  }, [activeTheme.queryValue]);
+  if (creatorMode) {
+    return <CreatorStudio />;
+  }
 
   return (
     <main
-      className="min-h-[100dvh] w-full flex flex-col items-center justify-start sm:justify-center transition-colors duration-700"
-      style={{ backgroundColor: activeTheme.pageBg }}
+      className="min-h-[100dvh] w-full flex flex-col items-center justify-center"
+      style={{ backgroundColor: ACTIVE_THEME.pageBg }}
     >
-      <ThemeSwitcher
-        activeTheme={activeTheme}
-        onSelectTheme={(id) => setThemeId(id)}
+      <EnvelopeScene
+        theme={ACTIVE_THEME}
+        personalization={personalization}
       />
-
-      {/* Keyed by themeId so switching versions resets cleanly to the closed envelope */}
-      <EnvelopeScene key={activeTheme.id} theme={activeTheme} />
     </main>
   );
 }

@@ -12,37 +12,13 @@
   }
 }
 
-/* Custom typography helper classes matching our self-hosted @fontsource Vietnamese fonts */
-.font-cormorant {
-  font-family: "Cormorant Garamond", Georgia, serif;
-}
-
+/* Self-hosted Vietnamese-native fonts for Bản Văn Bản (Trắng & Xanh Rừng) */
 .font-eb-garamond {
   font-family: "EB Garamond", Georgia, serif;
 }
 
-.font-playfair {
-  font-family: "Playfair Display", Georgia, serif;
-}
-
-.font-be-vietnam {
-  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
-}
-
 .font-jakarta {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-}
-
-.font-corinthia {
-  font-family: "Corinthia", cursive;
-}
-
-.font-windsong {
-  font-family: "WindSong", cursive;
-}
-
-.font-great-vibes {
-  font-family: "Great Vibes", cursive;
 }
 
 .font-beau-rivage {

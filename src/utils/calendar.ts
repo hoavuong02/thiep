@@ -4,17 +4,17 @@ export function downloadDefenseCalendarEvent(): void {
   const icsLines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Thiep Moi Bao Ve Luan Van Thac Si//VI",
+    "PRODID:-//Thiep Moi Le Bao Ve Luan Van Thac Si//VI",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    "UID:bao-ve-luan-van-dam-thi-phuong-thao-20261228@ussh",
-    "DTSTAMP:20261226T100000Z",
+    "UID:le-bao-ve-luan-van-dam-thi-phuong-thao-20261228@ussh",
+    "DTSTAMP:20261226T120000Z",
     "DTSTART:20261228T010000Z",
     "DTEND:20261228T030000Z",
-    "SUMMARY:Bảo vệ Luận văn Thạc sĩ - Đàm Thị Phương Thảo (Ngành Văn học)",
+    "SUMMARY:Lễ bảo vệ Luận văn Thạc sĩ - Đàm Thị Phương Thảo",
     "LOCATION:Phòng 302, Nhà E, Trường Đại học KHXH và Nhân văn",
-    "DESCRIPTION:Trân trọng kính mời tham dự buổi Bảo vệ Luận văn Thạc sĩ ngành Văn học của học viên Đàm Thị Phương Thảo. Thời gian: 8:00 AM, Thứ Hai ngày 28/12/2026. Địa điểm: Phòng 302, Nhà E, Trường Đại học KHXH và Nhân văn.",
+    "DESCRIPTION:Kính mời tham dự Lễ bảo vệ Luận văn Thạc sĩ của học viên Đàm Thị Phương Thảo. Thời gian: 8:00 AM, Thứ Hai ngày 28/12/2026. Địa điểm: Phòng 302, Nhà E, Trường Đại học KHXH và Nhân văn.",
     "END:VEVENT",
     "END:VCALENDAR",
   ];
@@ -25,7 +25,7 @@ export function downloadDefenseCalendarEvent(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "Bao-ve-luan-van-Dam-Thi-Phuong-Thao.ics";
+  link.download = "Le-bao-ve-luan-van-Dam-Thi-Phuong-Thao.ics";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
